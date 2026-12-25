@@ -124,7 +124,7 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:4px 0 0;acc
 @media(max-width:420px){.cal{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #map:not(.near) .marker.minor em{display:none}
-#recentre,#pad-toggle,#pad button{display:grid;place-items:center;padding:0}#recentre svg,#pad-toggle svg,#pad svg{width:19px;height:19px;fill:none;stroke:#333;stroke-width:2.2;stroke-linecap:round}#recentre .mid{fill:#333;stroke:none}
+#map-locate,#recentre,#pad-toggle,#pad button{display:grid;place-items:center;padding:0}#map-locate svg,#recentre svg,#pad-toggle svg,#pad svg{width:19px;height:19px;fill:none;stroke:#333;stroke-width:2.2;stroke-linecap:round}#map-locate .mid,#recentre .mid{fill:#333;stroke:none}
 .map-box{position:relative;min-width:0}#map-wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--soft);pointer-events:none}
 .me-hit{width:44px;height:44px;padding:0;border:0;background:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;z-index:1}
 #pad{display:grid;grid-template:repeat(3,44px)/repeat(3,44px);pointer-events:auto}#pad button{background:#fff;border:0;border-radius:6px;box-shadow:0 0 0 2px rgba(0,0,0,.1);cursor:pointer;margin:1px}#pad button:hover{background:#f2f2f2}#pad .up{grid-area:1/2}#pad .left{grid-area:2/1}#pad .right{grid-area:2/3}#pad .down{grid-area:3/2}
@@ -132,3 +132,6 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:4px 0 0;acc
 .to-list{font-size:.88rem}@media(min-width:761px){.to-list:not(:focus){position:absolute;left:-999px}}
 @media(pointer:coarse),(max-width:760px){.maplibregl-ctrl-group button{width:44px;height:44px}}
 .sheet{overflow-anchor:none}
+#map-locate[aria-pressed=true] svg{stroke:#1a73e8}#map-locate[aria-pressed=true] .mid{fill:#1a73e8}#map-locate.finding svg{animation:finding 1.2s ease-in-out infinite alternate}@keyframes finding{to{opacity:.25}}@media(prefers-reduced-motion:reduce){#map-locate.finding svg{animation:none}}
+#map-note{position:absolute;z-index:3;left:12px;right:76px;top:12px;margin:0;padding:10px 14px;background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.3);font-size:.86rem;line-height:1.45;pointer-events:none}@media(min-width:761px){#map-note{right:auto;max-width:360px}}
+.marker.side{position:relative}.marker.side em{position:absolute;right:calc(100% + 9px);top:3px;margin:0}

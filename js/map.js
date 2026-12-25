@@ -93,28 +93,43 @@
     if (!start && watch === null) return;
     stopWatch(); start = null; heading = null; $("town").value = "";
     if (!chosenByHand) picked = null;
-    drawList(); drawPoint(); drawOnMap(); say("Starting point removed.");
+    drawList(); drawPoint(); drawOnMap(); $("map-note").hidden = true; say("Starting point removed.");
   }
 
   // ---- phone location and compass ----
-  const say = t => { $("loc-msg").textContent = t; };
+  // The message sits above the map, so it is repeated on the map itself when the map's own button was used.
+  let noteTimer = null;
+  const say = (t, onMap) => {
+    $("loc-msg").textContent = t; if (!onMap) return;
+    $("map-note").textContent = t; $("map-note").hidden = false; clearTimeout(noteTimer); noteTimer = setTimeout(() => { $("map-note").hidden = true; }, 8000);
+  };
   function stopWatch() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; showWatching(); }
-  function showWatching() { const on = watch !== null; $("locate").textContent = on ? "Stop using my location" : "Use my location"; $("clear-start").hidden = !start || on; }
-  $("locate").addEventListener("click", () => {
-    if (watch !== null) return clearStart();
-    if (!navigator.geolocation) return say("This browser can't share your location. Choose a town or tap the map.");
-    stopWatch(); say("Finding your location..."); $("town").value = "";
+  function showWatching() { const on = watch !== null; $("locate").textContent = on ? "Stop using my location" : "Use my location"; $("clear-start").hidden = !start || on; const b = $("map-locate"); if (b) { b.setAttribute("aria-pressed", on); b.classList.toggle("finding", on && !start); } }
+  $("locate").addEventListener("click", () => { if (watch !== null) clearStart(); else locate(false); });
+  function locate(onMap) {
+    if (watch !== null) { // already on: go back to the person's position
+      if (start) showMe(); return;
+    }
+    if (!navigator.geolocation) return say("This browser can't share your location. Choose a town or tap the map.", onMap);
+    const still = action => (onMap ? keepStill(action) : action());
+    say("Finding your location...", onMap); $("town").value = "";
     let first = true;
     watch = navigator.geolocation.watchPosition(p => {
-      setStart({ lat: p.coords.latitude, lng: p.coords.longitude, live: true, accuracy: p.coords.accuracy }, first); first = false;
-      say(`Using your location, accurate to about ${Geo.formatDistance(Math.max(10, p.coords.accuracy))}.` + (Geo.inShire(start, RoostData.boundary) ? "" : " You're outside Banana Shire."));
+      const me = { lat: p.coords.latitude, lng: p.coords.longitude, live: true, accuracy: p.coords.accuracy }, inside = Geo.inShire(me, RoostData.boundary);
+      still(() => {
+        setStart(me, first && inside);
+        if (first && !inside) showMe();
+        if (first || !onMap) say(`Using your location, accurate to about ${Geo.formatDistance(Math.max(10, me.accuracy))}.` + (inside ? "" : " You're outside Banana Shire. Use the show all roosts button to see the roosts."), onMap && first);
+      });
+      first = false;
     }, e => {
       if (!first && e.code !== 1) return; // a brief signal loss keeps the last position
-      stopWatch(); say(e.code === 1 ? "Location is turned off for this page. Choose a town or tap the map instead." : "Your location couldn't be found. Choose a town or tap the map instead.");
+      still(() => { stopWatch(); say(e.code === 1 ? "Location is blocked for this page. Allow it in your browser's settings, or tap the map instead." : "Your location couldn't be found. Try again, choose a town or tap the map.", onMap); });
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
     showWatching();
     if (!needsCompassTap()) startCompass();
-  });
+  }
+  function showMe() { if (mapReady && start) map.easeTo({ center: [start.lng, start.lat], zoom: Math.max(map.getZoom(), 13), bearing: 0, pitch: 0, duration: calm() ? 0 : 900 }); }
   $("clear-start").addEventListener("click", () => { clearStart(); $("locate").focus(); });
   // Escape steps back: first the chosen roost, then the starting point.
   $("roosts").addEventListener("keydown", e => {
@@ -204,10 +219,14 @@
     } catch { return noMap(); }
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
     // Shows every roost at once, plus the starting point when it is inside the shire.
-    const recentre = el("button", { type: "button", id: "recentre", title: "Recentre: show all roosts", onclick: e => { e.stopPropagation(); showAll(); } });
-    recentre.setAttribute("aria-label", recentre.title);
-    recentre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle class="mid" cx="12" cy="12" r="2.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
-    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl maplibregl-ctrl-group" }, recentre), onRemove() {} }, "top-right");
+    const iconButton = (id, title, icon, action) => {
+      const b = el("button", { type: "button", id, title, onclick: e => { e.stopPropagation(); action(); } });
+      b.setAttribute("aria-label", title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`; return b;
+    };
+    const findMe = iconButton("map-locate", "Show my location", '<circle cx="12" cy="12" r="6"/><circle class="mid" cx="12" cy="12" r="2.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', () => locate(true));
+    findMe.setAttribute("aria-pressed", "false");
+    const all = iconButton("recentre", "Show all roosts", '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle class="mid" cx="9" cy="10" r="1.600"/><circle class="mid" cx="15" cy="11" r="1.600"/><circle class="mid" cx="11.500" cy="15" r="1.600"/>', showAll);
+    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl maplibregl-ctrl-group" }, findMe, all), onRemove() {} }, "top-right");
     // Buttons for moving the map without dragging.
     const pad = el("div", { id: "pad", hidden: true }, ...[["up", 0, -1, "M6 15l6-6 6 6"], ["left", -1, 0, "M15 6l-6 6 6 6"], ["right", 1, 0, "M9 6l6 6-6 6"], ["down", 0, 1, "M6 9l6 6 6-6"]].map(([name, x, y, path]) => {
       const b = el("button", { type: "button", className: name, title: "Move map " + name, onclick: e => { e.stopPropagation(); map.panBy([x * 120, y * 120], { duration: calm() ? 0 : 300 }); } });
@@ -234,7 +253,7 @@
       map.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round" }, paint: { "line-color": "#124679", "line-width": 3.5, "line-dasharray": [1.5, 2] } });
       for (const r of roosts) {
         const s = now(r);
-        const m = el("button", { type: "button", className: "marker" + (s.staff ? " staff" : "") + (r.id === "moura-saleyards" ? " minor" : ""), onclick: e => { e.stopPropagation(); keepStill(() => pick(r, true)); } }, el("span", { className: "dot" + (s.present ? " bats" : ""), textContent: r.number }), el("em", { textContent: r.label.replace(/ \((Stopford|town).*/, "") }));
+        const m = el("button", { type: "button", className: "marker" + (s.staff ? " staff" : "") + (r.id === "moura-saleyards" ? " minor" : "") + (r.id === "biloela" ? " side" : ""), onclick: e => { e.stopPropagation(); keepStill(() => pick(r, true)); } }, el("span", { className: "dot" + (s.present ? " bats" : ""), textContent: r.number }), el("em", { textContent: r.label.replace(/ \((Stopford|town).*/, "") }));
         m.setAttribute("aria-label", `Roost ${r.number}, ${r.label}`);
         markers[r.id] = m; new maplibregl.Marker({ element: m, anchor: "top", offset: [0, -14] }).setLngLat([r.lng, r.lat]).addTo(map);
       }
