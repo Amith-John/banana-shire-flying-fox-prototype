@@ -23,7 +23,7 @@
     $("legend").replaceChildren(
       sec("Roosts", key(dot("bats"), `Bats at latest record (${has})`), key(dot(""), `None at latest record (${roosts.length - has})`), key(dot("bats staff"), "Dark ring: staff demo update")),
       sec("Areas", key(box("width:22px;height:14px;border:2px solid #b3261e;background:rgba(179,38,30,.3)"), "Mapped roost outline"), key(box("width:22px;height:14px;background:rgba(201,84,10,.25)"), "Within 100 m (estimate)"), key(box("width:22px;height:14px;border:2px dashed #b3261e;background:rgba(201,84,10,.25)"), "Dashed: exact roost shape not known"), key(box("width:24px;border-top:2.5px dashed #6b7480"), "Shire boundary")),
-      sec("Your direction", key(el("span", { className: "me" }), "Starting point"), key(box("width:24px;border-top:3px dashed #124679"), "Straight line to the roost")),
+      sec("Your direction", key(el("span", { className: "me" }), "Starting point (tap it to remove)"), key(box("width:22px;height:22px;border-radius:50%;border:1px solid #1a73e8;background:rgba(26,115,232,.16)"), "You are somewhere in this circle"), key(box("width:24px;border-top:3px dashed #124679"), "Straight line to the roost")),
       sec("Highest count recorded", ...bars, el("p", { className: "small", textContent: "State surveys, 2012 to 2022. Baralaba was not in those surveys." })));
   }
   function drawList() {
@@ -41,7 +41,7 @@
   }
   function drawPoint() {
     const box = $("point");
-    if (!picked) { box.replaceChildren(el("div", {}), el("p", { textContent: "Use your location, or choose a town, to see the nearest recorded roost. You can also pick any roost from the list." })); return; }
+    if (!picked) { box.replaceChildren(el("div", {}), el("p", { textContent: start ? "Choose a roost from the map or list to see its distance and direction." : "Use your location, or choose a town, to see the nearest recorded roost. You can also pick any roost from the list." })); return; }
     const r = picked, s = now(r), info = el("div", {}), acts = el("div", { className: "acts" });
     info.append(el("h3", { textContent: r.label }));
     let dial = el("div", {});
@@ -70,6 +70,9 @@
     box.replaceChildren(dial, info, acts);
   }
   function pick(r, byHand) {
+    if (byHand && picked === r) { // choosing the same roost again unselects it
+      picked = null; chosenByHand = true; drawList(); drawPoint(); drawOnMap(); return;
+    }
     picked = r; if (byHand) chosenByHand = true;
     drawList(); drawPoint(); drawOnMap(); if (byHand || !start) frame(!start || Geo.toRoost(start, r).metres > NEAR);
   }
@@ -81,21 +84,42 @@
     drawList(); drawPoint(); drawOnMap(); if (move) frame();
   }
 
+  // The panel above the map changes height as answers change. This keeps the map still under the finger.
+  function keepStill(action) {
+    const m = $("map"), before = m.getBoundingClientRect().top; action();
+    window.scrollBy({ top: m.getBoundingClientRect().top - before, behavior: "instant" });
+  }
+  function clearStart() {
+    if (!start && watch === null) return;
+    stopWatch(); start = null; heading = null; $("town").value = "";
+    if (!chosenByHand) picked = null;
+    drawList(); drawPoint(); drawOnMap(); say("Starting point removed.");
+  }
+
   // ---- phone location and compass ----
   const say = t => { $("loc-msg").textContent = t; };
-  function stopWatch() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; }
+  function stopWatch() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; showWatching(); }
+  function showWatching() { const on = watch !== null; $("locate").textContent = on ? "Stop using my location" : "Use my location"; $("clear-start").hidden = !start || on; }
   $("locate").addEventListener("click", () => {
+    if (watch !== null) return clearStart();
     if (!navigator.geolocation) return say("This browser can't share your location. Choose a town or tap the map.");
     stopWatch(); say("Finding your location..."); $("town").value = "";
     let first = true;
     watch = navigator.geolocation.watchPosition(p => {
-      setStart({ lat: p.coords.latitude, lng: p.coords.longitude, live: true }, first); first = false;
+      setStart({ lat: p.coords.latitude, lng: p.coords.longitude, live: true, accuracy: p.coords.accuracy }, first); first = false;
       say(`Using your location, accurate to about ${Geo.formatDistance(Math.max(10, p.coords.accuracy))}.` + (Geo.inShire(start, RoostData.boundary) ? "" : " You're outside Banana Shire."));
     }, e => {
       if (!first && e.code !== 1) return; // a brief signal loss keeps the last position
       stopWatch(); say(e.code === 1 ? "Location is turned off for this page. Choose a town or tap the map instead." : "Your location couldn't be found. Choose a town or tap the map instead.");
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+    showWatching();
     if (!needsCompassTap()) startCompass();
+  });
+  $("clear-start").addEventListener("click", () => { clearStart(); $("locate").focus(); });
+  // Escape steps back: first the chosen roost, then the starting point.
+  $("roosts").addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (picked && chosenByHand) pick(picked, true); else clearStart();
   });
   const needsCompassTap = () => typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
   let compassOn = false;
@@ -125,33 +149,43 @@
   // ---- map ----
   const line = coords => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } });
   const set = features => ({ type: "FeatureCollection", features });
+  function startButton() {
+    const b = el("button", { type: "button", className: "me-hit", title: "Remove starting point", onclick: e => { e.stopPropagation(); keepStill(clearStart); map.getCanvas().focus({ preventScroll: true }); } }, el("span", { className: "me" }));
+    b.setAttribute("aria-label", "Your starting point. Press to remove it."); return b;
+  }
   function drawOnMap() {
     if (!mapReady) return;
+    showWatching();
     let route = [];
+    map.getSource("accuracy").setData(set(start && start.live && start.accuracy > 20 ? [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [Geo.circle(start, start.accuracy)] } }] : []));
+    if (!start && meMarker) meMarker.remove();
     if (start) {
-      meMarker = meMarker || new maplibregl.Marker({ element: el("div", { className: "me" }) });
+      meMarker = meMarker || new maplibregl.Marker({ element: startButton() });
       meMarker.setLngLat([start.lng, start.lat]).addTo(map);
       if (picked) { const end = Geo.stopShort(start, Geo.toRoost(start, picked).point, GAP); if (end) route = [line([[start.lng, start.lat], [end.lng, end.lat]])]; }
     }
     map.getSource("route").setData(set(route));
-    for (const r of roosts) markers[r.id].classList.toggle("on", r === picked);
+    for (const r of roosts) { const m = markers[r.id], on = r === picked; m.classList.toggle("on", on); m.setAttribute("aria-pressed", on); m.style.zIndex = on ? 2 : ""; }
   }
+  // Room around the edges so the buttons never cover a roost.
+  const edges = (extra = 0) => ({ top: 45 + extra, bottom: 60 + extra, left: 40, right: 112 });
+  const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
   function move(bounds, padding) {
-    map.fitBounds(bounds, { padding, maxZoom: 16, bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
+    map.fitBounds(bounds, { padding, maxZoom: 16, bearing: 0, pitch: 0, duration: calm() ? 0 : 900 });
   }
   function showAll() {
     const b = new maplibregl.LngLatBounds();
     roosts.forEach(r => b.extend([r.lng, r.lat]));
     if (start && Geo.inShire(start, RoostData.boundary)) b.extend([start.lng, start.lat]);
-    move(b, 50);
+    move(b, edges());
   }
   function frame(roostOnly) {
     if (!mapReady || !picked) return;
     const b = new maplibregl.LngLatBounds();
     b.extend([picked.lng, picked.lat]); [...picked.zone, ...picked.area].flat(2).forEach(c => b.extend(c)); if (start && !roostOnly) b.extend([start.lng, start.lat]);
-    move(b, roostOnly ? 45 : 70);
+    move(b, edges(roostOnly ? 0 : 20));
   }
-  function noMap() { mapReady = false; const m = $("map"); m.className = "failed"; m.textContent = "The map picture couldn't load. Check your internet connection. The list, distance and direction still work."; }
+  function noMap() { mapReady = false; $("map-wait").hidden = true; const m = $("map"); m.className = "failed"; m.textContent = "The map picture couldn't load. Check your internet connection. The list, distance and direction still work."; }
   async function loadMap() {
     try {
       const res = await fetch("https://tiles.openfreemap.org/styles/positron"); if (!res.ok) throw 0;
@@ -166,7 +200,7 @@
         if (l.id === "highway_minor") l.paint = { ...l.paint, "line-color": "#d3d8e0" };
       }
       const b = new maplibregl.LngLatBounds(); roosts.forEach(r => b.extend([r.lng, r.lat]));
-      map = new maplibregl.Map({ container: "map", style, bounds: b, fitBoundsOptions: { padding: 60 }, maxZoom: 18, minZoom: 5, cooperativeGestures: true, attributionControl: { compact: true } });
+      map = new maplibregl.Map({ container: "map", style, bounds: b, fitBoundsOptions: { padding: edges() }, maxZoom: 18, minZoom: 5, cooperativeGestures: true, attributionControl: { compact: true } });
     } catch { return noMap(); }
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
     // Shows every roost at once, plus the starting point when it is inside the shire.
@@ -174,32 +208,44 @@
     recentre.setAttribute("aria-label", recentre.title);
     recentre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle class="mid" cx="12" cy="12" r="2.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
     map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl maplibregl-ctrl-group" }, recentre), onRemove() {} }, "top-right");
+    // Buttons for moving the map without dragging.
+    const pad = el("div", { id: "pad", hidden: true }, ...[["up", 0, -1, "M6 15l6-6 6 6"], ["left", -1, 0, "M15 6l-6 6 6 6"], ["right", 1, 0, "M9 6l6 6-6 6"], ["down", 0, 1, "M6 9l6 6 6-6"]].map(([name, x, y, path]) => {
+      const b = el("button", { type: "button", className: name, title: "Move map " + name, onclick: e => { e.stopPropagation(); map.panBy([x * 120, y * 120], { duration: calm() ? 0 : 300 }); } });
+      b.setAttribute("aria-label", b.title); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`; return b;
+    }));
+    const padToggle = el("button", { type: "button", id: "pad-toggle", title: "Show move buttons", onclick: e => { e.stopPropagation(); pad.hidden = !pad.hidden; padToggle.setAttribute("aria-expanded", !pad.hidden); } });
+    padToggle.setAttribute("aria-label", padToggle.title); padToggle.setAttribute("aria-expanded", "false");
+    padToggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl maplibregl-ctrl-group" }, padToggle), onRemove() {} }, "top-right");
+    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl" }, pad), onRemove() {} }, "bottom-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.on("load", () => {
       const shapes = roosts.flatMap(r => r.outlines.map(o => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [o] } })));
       const zones = roosts.flatMap(r => [...r.zone, ...r.area].map(z => ({ type: "Feature", properties: { exact: r.outlines.length > 0 }, geometry: { type: "Polygon", coordinates: z } })));
       map.addSource("shire", { type: "geojson", data: set(RoostData.boundary.map(line)) });
-      map.addSource("shapes", { type: "geojson", data: set(shapes) }); map.addSource("zones", { type: "geojson", data: set(zones) }); map.addSource("route", { type: "geojson", data: set([]) });
+      map.addSource("shapes", { type: "geojson", data: set(shapes) }); map.addSource("zones", { type: "geojson", data: set(zones) }); map.addSource("accuracy", { type: "geojson", data: set([]) }); map.addSource("route", { type: "geojson", data: set([]) });
       map.addLayer({ id: "shire", type: "line", source: "shire", paint: { "line-color": "#6b7480", "line-width": 1.6, "line-dasharray": [4, 3] } });
       map.addLayer({ id: "zone", type: "fill", source: "zones", paint: { "fill-color": "#c9540a", "fill-opacity": 0.24 } });
       map.addLayer({ id: "zone-line", type: "line", source: "zones", filter: ["get", "exact"], paint: { "line-color": "#c9540a", "line-opacity": 0.5, "line-width": 1.2 } });
       map.addLayer({ id: "zone-guess", type: "line", source: "zones", filter: ["!", ["get", "exact"]], paint: { "line-color": "#b3261e", "line-width": 2, "line-dasharray": [3, 2] } });
       map.addLayer({ id: "shape-fill", type: "fill", source: "shapes", paint: { "fill-color": "#b3261e", "fill-opacity": 0.25 } });
       map.addLayer({ id: "shape-line", type: "line", source: "shapes", paint: { "line-color": "#b3261e", "line-width": 2 } });
+      map.addLayer({ id: "accuracy", type: "fill", source: "accuracy", paint: { "fill-color": "#1a73e8", "fill-opacity": 0.14, "fill-outline-color": "#1a73e8" } });
       map.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round" }, paint: { "line-color": "#124679", "line-width": 3.5, "line-dasharray": [1.5, 2] } });
       for (const r of roosts) {
         const s = now(r);
-        const m = el("button", { type: "button", className: "marker" + (s.staff ? " staff" : "") + (r.id === "moura-saleyards" ? " minor" : ""), onclick: e => { e.stopPropagation(); pick(r, true); } }, el("span", { className: "dot" + (s.present ? " bats" : ""), textContent: r.number }), el("em", { textContent: r.label.replace(/ \((Stopford|town).*/, "") }));
+        const m = el("button", { type: "button", className: "marker" + (s.staff ? " staff" : "") + (r.id === "moura-saleyards" ? " minor" : ""), onclick: e => { e.stopPropagation(); keepStill(() => pick(r, true)); } }, el("span", { className: "dot" + (s.present ? " bats" : ""), textContent: r.number }), el("em", { textContent: r.label.replace(/ \((Stopford|town).*/, "") }));
         m.setAttribute("aria-label", `Roost ${r.number}, ${r.label}`);
         markers[r.id] = m; new maplibregl.Marker({ element: m, anchor: "top", offset: [0, -14] }).setLngLat([r.lng, r.lat]).addTo(map);
       }
       // Keep the map credit folded away on small screens; tapping its "i" opens it.
       if (innerWidth < 760) document.querySelector("#map .maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+      $("map-wait").hidden = true; map.getCanvas().setAttribute("aria-label", "Map. Use arrow keys to move, plus and minus to zoom.");
       mapReady = true; drawOnMap(); if (picked) frame();
     });
     const zoomed = () => $("map").classList.toggle("near", map.getZoom() > 10.5);
     map.on("zoom", zoomed); zoomed();
-    map.on("click", e => { stopWatch(); heading = null; $("town").value = ""; setStart({ lat: e.lngLat.lat, lng: e.lngLat.lng, label: "the point you tapped" }, false); say("Showing roosts from the point you tapped."); });
+    map.on("click", e => { stopWatch(); heading = null; $("town").value = ""; keepStill(() => { setStart({ lat: e.lngLat.lat, lng: e.lngLat.lng, label: "the point you tapped" }, false); say("Showing roosts from the point you tapped. Tap the blue dot to remove it."); }); });
   }
   drawLegend(); drawList(); drawPoint(); loadMap();
 })();

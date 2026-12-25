@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Living with flying-foxes | Banana Shire (prototype)</title>
-<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -87,12 +87,12 @@
 
 <section class="sheet" id="roosts" aria-labelledby="map-title">
 <div class="sheet-head"><h2 id="map-title">Flying-fox roosts in Banana Shire</h2><p>These are recorded roosts, not live tracking. Bats move often, so check the date beside each one.</p></div>
-<div class="locate"><button class="btn" id="locate" type="button">Use my location</button><label for="town">or start from</label><select id="town"><option value="">Choose a town</option></select><span id="loc-msg" role="status" class="small">You can also tap the map to set a starting point.</span></div>
+<div class="locate"><button class="btn" id="locate" type="button">Use my location</button><label for="town">or start from</label><select id="town"><option value="">Choose a town</option></select><button class="btn ghost" id="clear-start" type="button" hidden>Clear starting point</button><span id="loc-msg" role="status" class="small">You can also tap the map to set a starting point. Tap the blue dot to remove it.</span><a class="to-list" href="#list-title">Skip map, go to roost list</a></div>
 <div class="point" id="point" aria-live="polite"></div>
 <div class="sheet-grid">
 <aside class="legend" id="legend" aria-label="Map legend"></aside>
-<div id="map" role="region" aria-label="Map of flying-fox roosts"></div>
-<aside class="rlist"><h3 id="list-title">Roost list</h3><ol id="list"></ol></aside>
+<div class="map-box"><div id="map" role="region" aria-label="Map of flying-fox roosts"></div><p id="map-wait" role="status">Loading map...</p></div>
+<aside class="rlist"><h3 id="list-title" tabindex="-1">Roost list</h3><ol id="list"></ol></aside>
 </div>
 <div class="sheet-foot small"><p>Shading shows <b>estimated areas</b>, not how many bats there are. It covers land within 100 m of a recorded roost, except Baralaba, where it follows the reported street. Council makes the final measurement: call (07) 4992 9500. Outlines come from Council's Flying-fox Management Plan (mapped 2017), and roosts can shift. Survey data: Queensland Government, CC BY 4.0.</p>
 <p>View flying-foxes from public places only. Many roosts are on or beside private land.</p></div>
@@ -103,5 +103,5 @@
 <section><h3>Acknowledgement of Country</h3><p>We acknowledge the Traditional Owners of the lands and waters of this region, and pay our respects to Elders past and present.</p></section>
 <p class="credits"><b>Photos, cropped and resized:</b> <a href="https://commons.wikimedia.org/w/index.php?curid=92793195">Andrew Mercer</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=46829885">Donald Hobern</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=133265569">Ian Adams</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/40858620">tjeales</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://www.flickr.com/photos/25027666@N02/7090487195">James Niland</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/17004938@N00/5653673283">Greg Schechter</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) and <a href="https://www.inaturalist.org/photos/109826443">Thomas Mesaglio</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). They show the species, not roosts in Banana Shire.</p>
 </div></footer>
-<script src="js/hero.js"></script><script src="vendor/maplibre-gl.js"></script><script src="js/roosts-data.js?v=2"></script><script src="js/geo.js"></script><script src="js/status.js"></script><script src="js/map.js?v=4"></script>
+<script src="js/hero.js"></script><script src="vendor/maplibre-gl.js"></script><script src="js/roosts-data.js?v=2"></script><script src="js/geo.js?v=2"></script><script src="js/status.js"></script><script src="js/map.js?v=5"></script>
 </body></html>

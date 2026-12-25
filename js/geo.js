@@ -60,6 +60,11 @@
     return (m < 9950 ? (m / 1000).toFixed(1) : Math.round(m / 1000).toLocaleString("en-AU")) + " km";
   }
   const band = m => (m <= 50 ? "0-50" : m <= 100 ? "50-100" : ">100");
+  // Ring of points at a set distance, for showing how accurate a location is.
+  function circle(p, metres) {
+    const kx = R * RAD * Math.cos(p.lat * RAD), ky = R * RAD;
+    return Array.from({ length: 65 }, (_, i) => { const a = (i % 64) * Math.PI / 32; return [p.lng + Math.cos(a) * metres / kx, p.lat + Math.sin(a) * metres / ky]; });
+  }
   // Suggests a distance band only when the measurement leaves no doubt; otherwise "unsure".
   function suggestBand(roost, metres, accuracy) {
     const slack = roost.approximate ? 1000 : roost.outlines && roost.outlines.length ? 15 : 300;
@@ -68,6 +73,6 @@
   }
   const inShire = (p, rings) => rings.some(r => inRing(p, r));
 
-  const api = { distance, bearing, compass, inRing, inShire, toRoost, stopShort, formatDistance, band, suggestBand };
+  const api = { distance, bearing, compass, inRing, inShire, toRoost, stopShort, formatDistance, band, suggestBand, circle };
   if (typeof module !== "undefined") module.exports = api; else root.Geo = api;
 })(typeof window !== "undefined" ? window : globalThis);
