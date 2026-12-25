@@ -136,12 +136,20 @@
     map.getSource("route").setData(set(route));
     for (const r of roosts) markers[r.id].classList.toggle("on", r === picked);
   }
-  function frame(roostOnly) {
-    if (!mapReady) return;
+  function move(bounds, padding) {
+    map.fitBounds(bounds, { padding, maxZoom: 16, bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
+  }
+  function showAll() {
     const b = new maplibregl.LngLatBounds();
-    if (picked) { b.extend([picked.lng, picked.lat]); [...picked.zone, ...picked.area].flat(2).forEach(c => b.extend(c)); if (start && !roostOnly) b.extend([start.lng, start.lat]); }
-    else roosts.forEach(r => b.extend([r.lng, r.lat]));
-    map.fitBounds(b, { padding: roostOnly ? 45 : 70, maxZoom: 16, bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
+    roosts.forEach(r => b.extend([r.lng, r.lat]));
+    if (start && Geo.inShire(start, RoostData.boundary)) b.extend([start.lng, start.lat]);
+    move(b, 50);
+  }
+  function frame(roostOnly) {
+    if (!mapReady || !picked) return;
+    const b = new maplibregl.LngLatBounds();
+    b.extend([picked.lng, picked.lat]); [...picked.zone, ...picked.area].flat(2).forEach(c => b.extend(c)); if (start && !roostOnly) b.extend([start.lng, start.lat]);
+    move(b, roostOnly ? 45 : 70);
   }
   function noMap() { mapReady = false; const m = $("map"); m.className = "failed"; m.textContent = "The map picture couldn't load. Check your internet connection. The list, distance and direction still work."; }
   async function loadMap() {
@@ -161,8 +169,8 @@
       map = new maplibregl.Map({ container: "map", style, bounds: b, fitBoundsOptions: { padding: 60 }, maxZoom: 18, minZoom: 5, cooperativeGestures: true, attributionControl: { compact: true } });
     } catch { return noMap(); }
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
-    // Brings back the starting point and chosen roost, or every roost if none is chosen.
-    const recentre = el("button", { type: "button", id: "recentre", title: "Recentre on my starting point and roost", onclick: e => { e.stopPropagation(); frame(); } });
+    // Shows every roost at once, plus the starting point when it is inside the shire.
+    const recentre = el("button", { type: "button", id: "recentre", title: "Recentre: show all roosts", onclick: e => { e.stopPropagation(); showAll(); } });
     recentre.setAttribute("aria-label", recentre.title);
     recentre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle class="mid" cx="12" cy="12" r="2.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
     map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl maplibregl-ctrl-group" }, recentre), onRemove() {} }, "top-right");
