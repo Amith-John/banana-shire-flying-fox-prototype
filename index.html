@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Living with flying-foxes | Banana Shire (prototype)</title>
-<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,10 +42,25 @@
 <p class="small" style="margin-top:14px">Always check that a roost is empty first. Other species breed at different times: Council recorded black flying-foxes with dependent young at Moura and Wowan in November 2025.</p></div>
 </div></section>
 
-<section class="card"><div class="species"><img src="img/little-red-2.webp" alt="Little red flying-fox hanging from a branch by both feet" width="720" height="904"><div>
-<h2>Meet the little red</h2><p><b>Little red flying-fox</b> <i>(Pteropus scapulatus)</i> is the most common flying-fox in Banana Shire.</p>
-<ul><li>Reddish-brown fur and pale, see-through wings</li><li>Roosts in clusters of up to 30 on a branch</li><li>Australia's smallest mainland flying-fox, at 200 to 600 g</li></ul>
-<p>Black flying-foxes also roost here, including at Moura, Wowan and Callide Creek.</p></div></div></section>
+<section class="card" id="species"><h2>Which flying-fox is it?</h2>
+<p>Three kinds may be seen in Banana Shire. Start with the fur colour around the head and neck.</p>
+<ol class="tell"><li><b>Grey head with a bright rusty collar?</b> Likely a <a href="#grey-headed">grey-headed</a>.</li><li><b>Black fur and black wings?</b> Likely a <a href="#black">black</a>.</li><li><b>Small, reddish-brown and packed in tight bunches?</b> Likely a <a href="#little-red">little red</a>.</li></ol>
+<div class="kinds">
+<article class="kind" id="little-red"><img src="img/species-little-red.webp" alt="Little red flying-fox with reddish-brown fur, hanging from a branch" width="640" height="640" loading="lazy"><div>
+<h3>Little red</h3><p class="sci"><i>Pteropus scapulatus</i></p><p><span class="seen ">Most common here</span></p><p><b>Look for:</b> reddish-brown fur, and red-brown wings that let light through in flight.</p>
+<dl><dt>Neck</dt><dd>Sometimes a paler, yellowish collar</dd><dt>Weight</dt><dd>250 to 500 g</dd><dt>Roosting</dt><dd>Tight clusters, like bunches of grapes</dd><dt>Young</dt><dd>Born from April, in autumn and winter</dd><dt>Stays</dt><dd>Often only weeks, while trees flower</dd></dl></div></article>
+<article class="kind" id="black"><img src="img/species-black.webp" alt="Black flying-fox with dark fur, wrapped in its black wings" width="640" height="640" loading="lazy"><div>
+<h3>Black</h3><p class="sci"><i>Pteropus alecto</i></p><p><span class="seen ">Seen regularly</span></p><p><b>Look for:</b> black fur and wings. It is clearly bigger than a little red.</p>
+<dl><dt>Neck</dt><dd>Often a dull reddish patch</dd><dt>Weight</dt><dd>600 to 900 g</dd><dt>Roosting</dt><dd>Spaced apart, not in tight clusters</dd><dt>Young</dt><dd>Born in late spring</dd><dt>Stays</dt><dd>Usually a few weeks this far inland</dd></dl></div></article>
+<article class="kind" id="grey-headed"><img src="img/species-grey-headed.webp" alt="Grey-headed flying-fox with a grey head and thick rusty-orange collar" width="640" height="640" loading="lazy"><div>
+<h3>Grey-headed</h3><p class="sci"><i>Pteropus poliocephalus</i></p><p><span class="seen rare">Occasional visitor</span></p><p><b>Look for:</b> a grey head and belly, with a rusty collar right around the neck.</p>
+<dl><dt>Neck</dt><dd>Thick rusty-brown collar</dd><dt>Weight</dt><dd>Large males can pass 1 kg</dd><dt>Roosting</dt><dd>Large camps, mostly near the coast</dd><dt>Young</dt><dd>Born around spring, like the black</dd><dt>Status</dt><dd>Nationally listed as vulnerable</dd></dl></div></article>
+</div>
+<h3 style="margin-top:28px">How big they get</h3>
+<div class="sizes"><div><span>Little red</span><u><i style="width:45%"></i></u><b>up to 500 g</b></div><div><span>Black</span><u><i style="width:82%"></i></u><b>up to 900 g</b></div><div><span>Grey-headed</span><u><i style="width:100%"></i></u><b>over 1 kg</b></div></div>
+<div class="note warn"><p><b>Easy to mix up:</b> a black flying-fox can have a reddish neck too. Check the head. Black means black flying-fox; grey means grey-headed. Little reds and blacks often share a roost.</p></div>
+<div class="note"><p><b>Never move closer to check.</b> Use binoculars or your phone's zoom from a distance. All three are protected. If you think you've seen a grey-headed, tell Council on <a href="tel:0749929500">(07) 4992 9500</a>, because extra national rules may apply.</p></div>
+<p class="small">Main source: <a href="https://www.banana.qld.gov.au/files/assets/public/v/1/council/documents/corporate-documents/des_em_25_003___banana_shire_flying_fox_management_plan.pdf">Council's Flying-fox Management Plan, 2025</a>, section 1.6.</p></section>
 
 <section class="card"><h2>What to do</h2>
 <details open><summary>Before a roost forms</summary><div><ul>
@@ -86,7 +101,7 @@
 <section><h3>Contact Council</h3><p>62 Valentine Plains Road, Biloela QLD 4715<br><a href="tel:0749929500">(07) 4992 9500</a><br><a href="https://www.banana.qld.gov.au/">www.banana.qld.gov.au</a></p></section>
 <section><h3>About this prototype</h3><p>It keeps no personal details. Roost information comes from published Council and Queensland Government records.</p><p><a href="staff.html">Staff update demo</a></p></section>
 <section><h3>Acknowledgement of Country</h3><p>We acknowledge the Traditional Owners of the lands and waters of this region, and pay our respects to Elders past and present.</p></section>
-<p class="credits"><b>Photos, cropped and resized:</b> <a href="https://commons.wikimedia.org/w/index.php?curid=92793195">Andrew Mercer</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=46829885">Donald Hobern</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=133265569">Ian Adams</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/40858620">tjeales</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and <a href="https://www.inaturalist.org/photos/109826443">Thomas Mesaglio</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). They show the species found here, not roosts in Banana Shire.</p>
+<p class="credits"><b>Photos, cropped and resized:</b> <a href="https://commons.wikimedia.org/w/index.php?curid=92793195">Andrew Mercer</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=46829885">Donald Hobern</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=133265569">Ian Adams</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/40858620">tjeales</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://www.flickr.com/photos/25027666@N02/7090487195">James Niland</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), <a href="https://www.flickr.com/photos/17004938@N00/5653673283">Greg Schechter</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) and <a href="https://www.inaturalist.org/photos/109826443">Thomas Mesaglio</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). They show the species, not roosts in Banana Shire.</p>
 </div></footer>
 <script src="js/hero.js"></script><script src="vendor/maplibre-gl.js"></script><script src="js/roosts-data.js"></script><script src="js/geo.js"></script><script src="js/status.js"></script><script src="js/map.js"></script>
 </body></html>
