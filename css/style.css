@@ -9,7 +9,7 @@ body{margin:0;font:400 16px/1.7 Poppins,Arial,sans-serif;color:var(--ink);backgr
 h1,h2,h3{font-weight:600;line-height:1.25;margin:0 0 .6em;text-wrap:balance}
 h1{font-size:clamp(1.9rem,4.6vw,2.7rem)}h2{font-size:clamp(1.45rem,3vw,1.9rem)}h3{font-size:1.08rem}
 p{margin:0 0 1em}a{color:var(--blue-2);text-underline-offset:3px}ul{margin:0 0 1em;padding-left:1.2em}li{margin:.3em 0}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 :focus-visible{outline:3px solid #ffb81c;outline-offset:2px;border-radius:4px}
 .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 14px;z-index:20}
@@ -113,7 +113,7 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:4px 0 0;acc
 @media(max-width:1020px){.sheet-grid{grid-template-columns:1fr 270px}.legend{grid-column:1/-1;order:3;border:0;border-top:1px solid var(--line);columns:2}.legend section{break-inside:avoid}#map{height:540px}}
 @media(max-width:760px){.two,.pills,.site-foot .wrap,.sheet-grid,.staff-row{grid-template-columns:1fr}.site-head nav{margin-left:0;gap:2px 16px}.site-head nav a{font-size:.88rem}.pills{gap:12px}
 .hero>img{position:static;height:230px}.hero::before{display:none}.hero .wrap{padding-block:26px 76px}
-.species{grid-template-columns:110px 1fr;gap:16px}.rlist{border:0}.legend{columns:1}#map{height:440px}.point{grid-template-columns:auto 1fr;padding:16px}.point .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+.species{grid-template-columns:1fr;gap:20px}.species img{aspect-ratio:4/3;object-fit:cover;object-position:50% 80%}.rlist{border:0}.legend{columns:1}#map{height:440px}.point{grid-template-columns:auto 1fr;padding:16px}.point .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
 .sheet-head,.locate,.sheet-foot{padding-inline:16px}.steps li span{display:none}.item{grid-template-columns:1fr 108px}.item .more{padding-left:0}.review{grid-template-columns:1fr;gap:0}.review dd{margin-bottom:10px}.scale th,.scale td{padding:8px 3px;font-size:.82rem}}
 @media(max-width:420px){.cal{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
