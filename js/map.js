@@ -1,4 +1,5 @@
 (function () {
+  const NEAR = 3000; // metres: when the start is further away than this, choosing a roost zooms to the roost alone
   const GAP = 200; // metres: guidance always stops this far short of a roost
   const TOWNS = { Banana: [-24.473, 150.128], Baralaba: [-24.181, 149.8128], Biloela: [-24.4006, 150.5131], Moura: [-24.572, 149.975], Taroom: [-25.6389, 149.7958], Theodore: [-24.948, 150.0757], Wowan: [-23.9085, 150.1955] };
   const roosts = RoostData.roosts, updates = RoostStatus.load(roosts.map(r => r.id));
@@ -21,7 +22,7 @@
     const bars = counts.map(([r, n]) => { const i = el("i", {}); i.style.width = (n / counts[0][1]) * 100 + "%"; return el("div", { className: "bar" }, el("span", { textContent: r.label.replace(/ \(.*/, r.id === "moura-saleyards" ? " (S'yards)" : "") }), el("u", {}, i), el("b", { textContent: n.toLocaleString("en-AU") })); });
     $("legend").replaceChildren(
       sec("Roosts", key(dot("bats"), `Bats at latest record (${has})`), key(dot(""), `None at latest record (${roosts.length - has})`), key(dot("bats staff"), "Dark ring: staff demo update")),
-      sec("Areas", key(box("width:22px;height:14px;border:2px solid #b3261e;background:rgba(179,38,30,.3)"), "Mapped roost outline"), key(box("width:22px;height:14px;background:rgba(201,84,10,.25)"), "Within 100 m (estimate)"), key(box("width:24px;border-top:2.5px dashed #6b7480"), "Shire boundary")),
+      sec("Areas", key(box("width:22px;height:14px;border:2px solid #b3261e;background:rgba(179,38,30,.3)"), "Mapped roost outline"), key(box("width:22px;height:14px;background:rgba(201,84,10,.25)"), "Within 100 m (estimate)"), key(box("width:22px;height:14px;border:2px dashed #b3261e;background:rgba(201,84,10,.25)"), "Dashed: exact roost shape not known"), key(box("width:24px;border-top:2.5px dashed #6b7480"), "Shire boundary")),
       sec("Your direction", key(el("span", { className: "me" }), "Starting point"), key(box("width:24px;border-top:3px dashed #124679"), "Straight line to the roost")),
       sec("Highest count recorded", ...bars, el("p", { className: "small", textContent: "State surveys, 2012 to 2022. Baralaba was not in those surveys." })));
   }
@@ -64,12 +65,13 @@
     if (s.staff) src.append(el("b", { textContent: " Staff demo update." }));
     info.append(src);
     if (r.surveys.length) info.append(el("p", { className: "small", textContent: `Flying-foxes were found in ${r.surveys.filter(x => x.total > 0).length} of ${r.surveys.length} state surveys to 2022.` }));
-    if (r.approximate) info.append(el("p", { className: "small", textContent: "Position is approximate: Council's record names the street only." }));
+    if (!r.outlines.length && !r.approximate) info.append(el("p", { className: "small", textContent: "Only one recorded point is published, so the shading is a 100 m circle around it." }));
+    if (r.approximate) info.append(el("p", { className: "small", textContent: "Council's record names the street only. The shading covers the whole street and nearby yards, so it isn't a 100 m grant zone." }));
     box.replaceChildren(dial, info, acts);
   }
   function pick(r, byHand) {
     picked = r; if (byHand) chosenByHand = true;
-    drawList(); drawPoint(); drawOnMap(); if (byHand || !start) frame();
+    drawList(); drawPoint(); drawOnMap(); if (byHand || !start) frame(!start || Geo.toRoost(start, r).metres > NEAR);
   }
   function setStart(p, move) {
     start = p;
@@ -134,12 +136,12 @@
     map.getSource("route").setData(set(route));
     for (const r of roosts) markers[r.id].classList.toggle("on", r === picked);
   }
-  function frame() {
+  function frame(roostOnly) {
     if (!mapReady) return;
     const b = new maplibregl.LngLatBounds();
-    if (picked) { b.extend([picked.lng, picked.lat]); picked.outlines.flat().forEach(c => b.extend(c)); if (start) b.extend([start.lng, start.lat]); }
+    if (picked) { b.extend([picked.lng, picked.lat]); [...picked.zone, ...picked.area].flat(2).forEach(c => b.extend(c)); if (start && !roostOnly) b.extend([start.lng, start.lat]); }
     else roosts.forEach(r => b.extend([r.lng, r.lat]));
-    map.fitBounds(b, { padding: 70, maxZoom: 15.5, bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
+    map.fitBounds(b, { padding: roostOnly ? 45 : 70, maxZoom: 16, bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
   }
   function noMap() { mapReady = false; const m = $("map"); m.className = "failed"; m.textContent = "The map picture couldn't load. Check your internet connection. The list, distance and direction still work."; }
   async function loadMap() {
@@ -160,17 +162,20 @@
     } catch { return noMap(); }
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
     // Brings back the starting point and chosen roost, or every roost if none is chosen.
-    const recentre = el("button", { type: "button", id: "recentre", title: "Show my starting point and the chosen roost", onclick: e => { e.stopPropagation(); frame(); } });
-    recentre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>Recentre';
-    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl" }, recentre), onRemove() {} }, "top-left");
+    const recentre = el("button", { type: "button", id: "recentre", title: "Recentre on my starting point and roost", onclick: e => { e.stopPropagation(); frame(); } });
+    recentre.setAttribute("aria-label", recentre.title);
+    recentre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle class="mid" cx="12" cy="12" r="2.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>';
+    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl maplibregl-ctrl-group" }, recentre), onRemove() {} }, "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.on("load", () => {
       const shapes = roosts.flatMap(r => r.outlines.map(o => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [o] } })));
-      const zones = roosts.flatMap(r => r.zone.map(z => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: z } })));
+      const zones = roosts.flatMap(r => [...r.zone, ...r.area].map(z => ({ type: "Feature", properties: { exact: r.outlines.length > 0 }, geometry: { type: "Polygon", coordinates: z } })));
       map.addSource("shire", { type: "geojson", data: set(RoostData.boundary.map(line)) });
       map.addSource("shapes", { type: "geojson", data: set(shapes) }); map.addSource("zones", { type: "geojson", data: set(zones) }); map.addSource("route", { type: "geojson", data: set([]) });
       map.addLayer({ id: "shire", type: "line", source: "shire", paint: { "line-color": "#6b7480", "line-width": 1.6, "line-dasharray": [4, 3] } });
-      map.addLayer({ id: "zone", type: "fill", source: "zones", paint: { "fill-color": "#c9540a", "fill-opacity": 0.22 } });
+      map.addLayer({ id: "zone", type: "fill", source: "zones", paint: { "fill-color": "#c9540a", "fill-opacity": 0.24 } });
+      map.addLayer({ id: "zone-line", type: "line", source: "zones", filter: ["get", "exact"], paint: { "line-color": "#c9540a", "line-opacity": 0.5, "line-width": 1.2 } });
+      map.addLayer({ id: "zone-guess", type: "line", source: "zones", filter: ["!", ["get", "exact"]], paint: { "line-color": "#b3261e", "line-width": 2, "line-dasharray": [3, 2] } });
       map.addLayer({ id: "shape-fill", type: "fill", source: "shapes", paint: { "fill-color": "#b3261e", "fill-opacity": 0.25 } });
       map.addLayer({ id: "shape-line", type: "line", source: "shapes", paint: { "line-color": "#b3261e", "line-width": 2 } });
       map.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round" }, paint: { "line-color": "#124679", "line-width": 3.5, "line-dasharray": [1.5, 2] } });

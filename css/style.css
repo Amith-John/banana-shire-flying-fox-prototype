@@ -124,4 +124,4 @@ input[type=radio],input[type=checkbox]{width:19px;height:19px;margin:4px 0 0;acc
 @media(max-width:420px){.cal{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #map:not(.near) .marker.minor em{display:none}
-#recentre{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;font:600 .9rem/1 Poppins,Arial,sans-serif;color:var(--blue);background:#fff;border:0;border-radius:999px;box-shadow:0 1px 5px rgba(0,0,0,.3);cursor:pointer}#recentre:hover{background:#eaf1f8}#recentre svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#recentre{display:grid;place-items:center;padding:0}#recentre svg{width:19px;height:19px;fill:none;stroke:#333;stroke-width:2.2;stroke-linecap:round}#recentre .mid{fill:#333;stroke:none}
