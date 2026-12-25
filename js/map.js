@@ -135,10 +135,11 @@
     for (const r of roosts) markers[r.id].classList.toggle("on", r === picked);
   }
   function frame() {
-    if (!mapReady || !picked) return;
-    const b = new maplibregl.LngLatBounds([picked.lng, picked.lat], [picked.lng, picked.lat]);
-    picked.outlines.flat().forEach(c => b.extend(c)); if (start) b.extend([start.lng, start.lat]);
-    map.fitBounds(b, { padding: 70, maxZoom: 15.5, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
+    if (!mapReady) return;
+    const b = new maplibregl.LngLatBounds();
+    if (picked) { b.extend([picked.lng, picked.lat]); picked.outlines.flat().forEach(c => b.extend(c)); if (start) b.extend([start.lng, start.lat]); }
+    else roosts.forEach(r => b.extend([r.lng, r.lat]));
+    map.fitBounds(b, { padding: 70, maxZoom: 15.5, bearing: 0, pitch: 0, duration: matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 900 });
   }
   function noMap() { mapReady = false; const m = $("map"); m.className = "failed"; m.textContent = "The map picture couldn't load. Check your internet connection. The list, distance and direction still work."; }
   async function loadMap() {
@@ -158,6 +159,10 @@
       map = new maplibregl.Map({ container: "map", style, bounds: b, fitBoundsOptions: { padding: 60 }, maxZoom: 18, minZoom: 5, cooperativeGestures: true, attributionControl: { compact: true } });
     } catch { return noMap(); }
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), "top-right");
+    // Brings back the starting point and chosen roost, or every roost if none is chosen.
+    const recentre = el("button", { type: "button", id: "recentre", title: "Show my starting point and the chosen roost", onclick: e => { e.stopPropagation(); frame(); } });
+    recentre.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 1.500v4M12 18.500v4M1.500 12h4M18.500 12h4"/></svg>Recentre';
+    map.addControl({ onAdd: () => el("div", { className: "maplibregl-ctrl" }, recentre), onRemove() {} }, "top-left");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
     map.on("load", () => {
       const shapes = roosts.flatMap(r => r.outlines.map(o => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [o] } })));
