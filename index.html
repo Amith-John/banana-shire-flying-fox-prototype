@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Living with flying-foxes | Banana Shire (prototype)</title>
-<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +15,7 @@
 <nav aria-label="Main"><a href="index.html#guide">Flying-fox guide</a><a href="grant.html">Grant helper</a><a href="index.html#roosts">Roost map</a></nav>
 </div></header>
 <main id="main">
-<section class="hero"><img src="img/flying-fox-hero.webp" alt="A flying-fox hanging from a eucalypt branch"><div class="wrap"><div class="copy">
+<section class="hero"><div class="slides" aria-hidden="true"><img class="on" src="img/hero-1.webp" alt="" style="object-position:50% 62%"><img data-src="img/hero-2.webp" alt="" style="object-position:50% 48%"><img data-src="img/hero-3.webp" alt="" style="object-position:50% 45%"><img data-src="img/hero-4.webp" alt="" style="object-position:50% 72%"></div><button id="pause" type="button" hidden>Pause photos</button><div class="wrap"><div class="copy">
 <h1>Living with flying-foxes</h1>
 <p>Find recorded roosts in Banana Shire, learn how to live safely beside them, and prepare a grant application of up to $1,500.</p>
 <a class="btn light" href="#roosts">Find a roost near me</a></div></div></section>
@@ -23,7 +23,7 @@
 <div class="wrap">
 <nav class="pills" aria-label="Quick links">
 <a href="#roosts"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span>Find a roost</a>
-<a href="#guide"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span>Learn about flying-foxes</a>
+<a href="#guide"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg></span><span>Learn about <span style="white-space:nowrap">flying-foxes</span></span></a>
 <a href="grant.html"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/></svg></span>Apply for the grant</a>
 </nav>
 
@@ -42,7 +42,7 @@
 <p class="small" style="margin-top:14px">Always check that a roost is empty first. Other species breed at different times: Council recorded black flying-foxes with dependent young at Moura and Wowan in November 2025.</p></div>
 </div></section>
 
-<section class="card"><div class="species"><img src="img/little-red.webp" alt="Little red flying-fox wrapped in its wings" width="404" height="524"><div>
+<section class="card"><div class="species"><img src="img/little-red-2.webp" alt="Little red flying-fox hanging from a branch by both feet" width="720" height="904"><div>
 <h2>Meet the little red</h2><p><b>Little red flying-fox</b> <i>(Pteropus scapulatus)</i> is the most common flying-fox in Banana Shire.</p>
 <ul><li>Reddish-brown fur and pale, see-through wings</li><li>Roosts in clusters of up to 30 on a branch</li><li>Australia's smallest mainland flying-fox, at 200 to 600 g</li></ul>
 <p>Black flying-foxes also roost here, including at Moura, Wowan and Callide Creek.</p></div></div></section>
@@ -86,6 +86,7 @@
 <section><h3>Contact Council</h3><p>62 Valentine Plains Road, Biloela QLD 4715<br><a href="tel:0749929500">(07) 4992 9500</a><br><a href="https://www.banana.qld.gov.au/">www.banana.qld.gov.au</a></p></section>
 <section><h3>About this prototype</h3><p>It keeps no personal details. Roost information comes from published Council and Queensland Government records.</p><p><a href="staff.html">Staff update demo</a></p></section>
 <section><h3>Acknowledgement of Country</h3><p>We acknowledge the Traditional Owners of the lands and waters of this region, and pay our respects to Elders past and present.</p></section>
+<p class="credits"><b>Photos, cropped and resized:</b> <a href="https://commons.wikimedia.org/w/index.php?curid=92793195">Andrew Mercer</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=46829885">Donald Hobern</a> (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/w/index.php?curid=133265569">Ian Adams</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/40858620">tjeales</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) and <a href="https://www.inaturalist.org/photos/109826443">Thomas Mesaglio</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). They show the species found here, not roosts in Banana Shire.</p>
 </div></footer>
-<script src="vendor/maplibre-gl.js"></script><script src="js/roosts-data.js"></script><script src="js/geo.js"></script><script src="js/status.js"></script><script src="js/map.js"></script>
+<script src="js/hero.js"></script><script src="vendor/maplibre-gl.js"></script><script src="js/roosts-data.js"></script><script src="js/geo.js"></script><script src="js/status.js"></script><script src="js/map.js"></script>
 </body></html>
